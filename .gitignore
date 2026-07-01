@@ -1,0 +1,20 @@
+# dependencies
+node_modules/
+
+# next build
+.next/
+out/
+
+# env
+.env
+.env.local
+
+# logs
+*.log
+
+# hot updates
+*.hot-update.js
+*.hot-update.json
+
+# typescript cache
+*.tsbuildinfo
