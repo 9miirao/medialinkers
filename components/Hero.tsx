@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import SiteNavbar from "@/components/SiteNavbar";
 
 const iconServices = [
   {
@@ -46,11 +47,10 @@ const iconServices = [
 
 const reelWords = ["GROWTH", "PARTNER", "RESULTS", "STRATEGY"];
 
-export default function Hero() {
+export default function Hero({ heroTitle }: { heroTitle?: string }) {
   const [cycleIdx, setCycleIdx] = useState(0);
   const [reelIdx, setReelIdx] = useState(0);
   const [splashShow, setSplashShow] = useState(false);
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [tiltStyle, setTiltStyle] = useState({ transform: "rotate(-7deg) scale(0.94)" });
   const [cardWidth, setCardWidth] = useState("58%");
   const tiltRef = useRef<HTMLDivElement>(null);
@@ -84,9 +84,12 @@ export default function Hero() {
           return;
         }
       }
+
       e.preventDefault();
+
       const delta = Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY), 80);
       animProgress = Math.min(Math.max(animProgress + delta / 300, 0), 1);
+
       if (!ticking) {
         requestAnimationFrame(() => {
           const rot = -7 + 7 * animProgress;
@@ -98,6 +101,7 @@ export default function Hero() {
         });
         ticking = true;
       }
+
       if (animProgress >= 1) locked = false;
     };
 
@@ -107,71 +111,7 @@ export default function Hero() {
 
   return (
     <>
-      <header className="nav-bar">
-        <div className="nav-inner">
-          {/* Logo — left */}
-          <span className="nav-logo">Media Linkers</span>
-
-          {/* Nav links — center/right (hidden on mobile) */}
-          <div className="nav-links">
-            <a href="/" className="nav-link">Home</a>
-            <a href="/blog" className="nav-link">Blog</a>
-            <a href="/contact" className="nav-link">Contact Us</a>
-          </div>
-
-          {/* Admin icon — right of nav links */}
-            <a
-            href="/admin"
-            title="Admin Panel"
-            style={{
-              width: 34,
-              height: 34,
-              borderRadius: "50%",
-              background: "var(--bg2)",
-              border: "1px solid var(--line)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flexShrink: 0,
-              transition: "background 0.2s, border-color 0.2s",
-              marginLeft: 8,
-            }}
-            onMouseEnter={e => {
-              e.currentTarget.style.background = "var(--ink)";
-              e.currentTarget.style.borderColor = "var(--ink)";
-              (e.currentTarget.querySelector("svg") as SVGElement).style.stroke = "#fff";
-            }}
-            onMouseLeave={e => {
-              e.currentTarget.style.background = "var(--bg2)";
-              e.currentTarget.style.borderColor = "var(--line)";
-              (e.currentTarget.querySelector("svg") as SVGElement).style.stroke = "currentColor";
-            }}
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" width={15} height={15}>
-              <rect x="3" y="11" width="18" height="11" rx="2" />
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-            </svg>
-          </a>
-
-          {/* Hamburger — mobile only */}
-          <button
-            className="nav-toggle"
-            onClick={() => setMobileNavOpen(o => !o)}
-            aria-label="Toggle menu"
-            style={{ marginLeft: 8 }}
-          >
-            <span /><span /><span />
-          </button>
-        </div>
-
-        {/* Mobile menu */}
-        <div className={`nav-mobile-menu${mobileNavOpen ? " open" : ""}`}>
-          <a href="/" className="nav-link">Home</a>
-          <a href="/blog" className="nav-link">Blog</a>
-          <a href="/contact" className="nav-link">Contact Us</a>
-        </div>
-      </header>
-
+      <SiteNavbar />
       <section className="hero" style={{ position: "relative", overflow: "hidden", padding: "6px 0 36px" }}>
         <div className="blob circleblob" style={{ width: 120, height: 120, top: 0, right: 60, opacity: 0.5 }} />
         <div className="blob circleblob" style={{ width: 50, height: 50, top: 40, left: "5%", opacity: 0.4 }} />
@@ -195,7 +135,7 @@ export default function Hero() {
           <div className="hero-grid">
             <div className="hero-title-wrap">
               <h1>
-                Pakistan&apos;s No. 1 Digital Marketing{" "}
+                {heroTitle || "Pakistan's No. 1 Digital Marketing"}{" "}
                 <span className="cycle-wrap">
                   <span className={`cycle-word${cycleIdx === 0 ? " show" : ""}`}>Agency</span>
                   <span className={`cycle-word${cycleIdx === 1 ? " show" : ""}`}>Company</span>

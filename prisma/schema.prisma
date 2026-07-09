@@ -8,34 +8,46 @@ datasource db {
 }
 
 model AdminUser {
-  id        Int     @id @default(autoincrement())
-  email     String  @unique
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
   password  String
   name      String
   createdAt DateTime @default(now())
 }
 
 model Lead {
-  id        Int     @id @default(autoincrement())
+  id        Int      @id @default(autoincrement())
   firstName String
   lastName  String
-  email     String  @unique
+  email     String   @unique
   phone     String?
   company   String?
   service   String
   budget    String
   message   String
   source    String
-  status    String  @default("new")
+  status    String   @default("new")
+  notes     String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model ProjectEstimate {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  phone     String?
+  service   String
+  budget    String?
+  page      String?
+  createdAt DateTime @default(now())
 }
 
 model BlogPost {
   id          Int       @id @default(autoincrement())
   title       String
   slug        String    @unique
-  excerpt     String
+  excerpt     String?
   content     String
   coverImage  String?
   category    String    @default("General")
@@ -62,4 +74,28 @@ model SiteSettings {
   companyName String @default("Media Linkers")
   tagline     String @default("")
   footerText  String @default("")
+  authorName  String @default("Media Linkers Team")
+  authorRole  String @default("Content Team")
+  authorImage String @default("")
+}
+
+model Page {
+  id        Int       @id @default(autoincrement())
+  slug      String    @unique
+  title     String
+  sections  Section[]
+  updatedAt DateTime  @updatedAt
+}
+
+model Section {
+  id     Int    @id @default(autoincrement())
+  page   Page   @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  pageId Int
+  key    String
+  label  String
+  type   String @default("text")
+  value  String
+  order  Int    @default(0)
+
+  @@unique([pageId, key])
 }

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import SiteNavbar from "@/components/SiteNavbar";
 import { useEffect, useRef, useState } from "react";
 
 const iconServices = [
@@ -34,7 +35,7 @@ export default function CwHero() {
   const [splashShow, setSplashShow] = useState(false);
   const [tiltStyle, setTiltStyle] = useState({ transform: "rotate(-7deg) scale(0.94)" });
   const [cardWidth, setCardWidth] = useState("58%");
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  
   const tiltRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -80,47 +81,7 @@ export default function CwHero() {
 
   return (
     <>
-      <header className="nav-bar">
-        <div className="nav-inner">
-  <a      
-  href="/admin"
-  title="Admin"
-  style={{
-    width: 36,
-    height: 36,
-    borderRadius: "50%",
-    background: "var(--bg2)",
-    border: "1px solid var(--line)",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    flexShrink: 0,
-    transition: "background 0.2s",
-  }}
-  onMouseEnter={e => (e.currentTarget.style.background = "var(--ink)")}
-  onMouseLeave={e => (e.currentTarget.style.background = "var(--bg2)")}
->
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" width={16} height={16}>
-    <rect x="3" y="11" width="18" height="11" rx="2" />
-    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-  </svg>
-</a>
-          <Link href="/" className="nav-logo">Media Linkers</Link>
-          <div className="nav-links">
-            <Link href="/" className="nav-link">Home</Link>
-            <Link href="#" className="nav-link">News</Link>
-            <Link href="/contact" className="nav-link">Contact Us</Link>
-          </div>
-          <button className="nav-toggle" onClick={() => setMobileNavOpen(o => !o)} aria-label="Toggle menu">
-            <span /><span /><span />
-          </button>
-        </div>
-        <div className={`nav-mobile-menu${mobileNavOpen ? " open" : ""}`}>
-          <Link href="/" className="nav-link">Home</Link>
-          <Link href="#" className="nav-link">News</Link>
-          <Link href="/contact" className="nav-link">Contact Us</Link>
-        </div>
-      </header>
+      <SiteNavbar />
 
       <section className="hero" style={{ position: "relative", overflow: "hidden", padding: "6px 0 36px" }}>
         <div className="blob circleblob" style={{ width: 90, height: 90, top: "2%", right: "4%", opacity: 0.45 }} />

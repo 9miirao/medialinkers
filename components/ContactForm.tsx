@@ -13,6 +13,8 @@ export default function ContactForm() {
     budget: "", message: "", subscribe: false,
   });
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handle = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const target = e.target;
@@ -22,9 +24,26 @@ export default function ContactForm() {
     }));
   };
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setError("");
+    setLoading(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...formData, source: "Contact Page" }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Something went wrong");
+      }
+      setSubmitted(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (submitted) {
@@ -51,7 +70,6 @@ export default function ContactForm() {
       <div className="wrap">
         <div className="contact-layout">
 
-          {/* Left — info panel */}
           <div className="contact-info-panel">
             <p style={{ color: "var(--muted)", fontSize: "0.82rem", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 12 }}>
               Get In Touch
@@ -63,7 +81,6 @@ export default function ContactForm() {
               Tell us about your project and we&apos;ll build a customised digital strategy to grow your traffic, leads, and revenue.
             </p>
 
-            {/* Contact details */}
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               {[
                 { icon: "📍", label: "Location", value: "Multan, Punjab, Pakistan" },
@@ -83,7 +100,6 @@ export default function ContactForm() {
               ))}
             </div>
 
-            {/* Services offered */}
             <div style={{ marginTop: 36 }}>
               <p style={{ fontSize: "0.78rem", color: "var(--muted)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: 14 }}>Our Services</p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -96,11 +112,9 @@ export default function ContactForm() {
             </div>
           </div>
 
-          {/* Right — form card */}
           <div className="contact-form-card">
             <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 20 }}>
 
-              {/* Name row */}
               <div className="contact-row-2">
                 <div className="contact-field">
                   <label className="contact-label">First Name <span style={{ color: "var(--pink)" }}>*</span></label>
@@ -112,7 +126,6 @@ export default function ContactForm() {
                 </div>
               </div>
 
-              {/* Email + Phone row */}
               <div className="contact-row-2">
                 <div className="contact-field">
                   <label className="contact-label">Email Address <span style={{ color: "var(--pink)" }}>*</span></label>
@@ -124,13 +137,11 @@ export default function ContactForm() {
                 </div>
               </div>
 
-              {/* Company */}
               <div className="contact-field">
                 <label className="contact-label">Company / Business Name</label>
                 <input className="contact-input" name="company" placeholder="Your Company" value={formData.company} onChange={handle} />
               </div>
 
-              {/* Service select */}
               <div className="contact-field">
                 <label className="contact-label">Service You&apos;re Interested In <span style={{ color: "var(--pink)" }}>*</span></label>
                 <select className="contact-input contact-select" name="service" value={formData.service} onChange={handle} required>
@@ -139,7 +150,6 @@ export default function ContactForm() {
                 </select>
               </div>
 
-              {/* Budget */}
               <div className="contact-field">
                 <label className="contact-label">Monthly Budget Range</label>
                 <select className="contact-input contact-select" name="budget" value={formData.budget} onChange={handle}>
@@ -151,7 +161,6 @@ export default function ContactForm() {
                 </select>
               </div>
 
-              {/* Message */}
               <div className="contact-field">
                 <label className="contact-label">Tell Us About Your Project <span style={{ color: "var(--pink)" }}>*</span></label>
                 <textarea
@@ -164,7 +173,6 @@ export default function ContactForm() {
                 />
               </div>
 
-              {/* Subscribe */}
               <label style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", fontSize: "0.88rem", color: "var(--muted)" }}>
                 <input
                   type="checkbox"
@@ -176,15 +184,15 @@ export default function ContactForm() {
                 Subscribe to our newsletter for digital marketing tips and updates.
               </label>
 
-              {/* Disclaimer + Submit */}
               <div style={{ borderTop: "1px solid var(--line)", paddingTop: 20, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 14 }}>
                 <p style={{ fontSize: "0.72rem", color: "var(--muted)", lineHeight: 1.5, maxWidth: 280 }}>
                   *By submitting this form you agree to be contacted by a Media Linkers consultant regarding your project.
                 </p>
-                <button type="submit" className="btn-black" style={{ whiteSpace: "nowrap" }}>
-                  Submit & Get Free Audit →
+                <button type="submit" className="btn-black" style={{ whiteSpace: "nowrap" }} disabled={loading}>
+                  {loading ? "Submitting..." : "Submit & Get Free Audit →"}
                 </button>
               </div>
+              {error && <p style={{ color: "#d0334c", fontSize: "0.82rem" }}>{error}</p>}
 
             </form>
           </div>

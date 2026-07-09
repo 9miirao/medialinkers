@@ -1,3 +1,4 @@
+import { prisma } from "@/lib/prisma";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
 
@@ -10,7 +11,16 @@ import CTABand from "@/components/CTABand";
 import Industries from "@/components/Industries";
 import Footer from "@/components/Footer";
 
-export default function Home() {
+async function getPageContent(slug: string) {
+  const page = await prisma.page.findUnique({ where: { slug }, include: { sections: true } });
+  const map: Record<string, string> = {};
+  page?.sections.forEach(s => { map[s.key] = s.value; });
+  return map;
+}
+
+export default async function Home() {
+  const content = await getPageContent("home");
+
   return (
     <div style={{ position: "relative" }}>
 
@@ -35,7 +45,7 @@ export default function Home() {
       {/* ── End global blobs ── */}
 
       <div style={{ position: "relative", zIndex: 1 }}>
-        <Hero />
+        <Hero heroTitle={content.hero_title} />
         <About />
         
         <Services />
