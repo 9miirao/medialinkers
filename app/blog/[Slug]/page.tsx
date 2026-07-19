@@ -8,10 +8,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const post = await prisma.blogPost.findUnique({ where: { slug } });
   if (!post) return {};
+
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const canonical = post.canonicalUrl || `${siteUrl}/blog/${post.slug}`;
+
   return {
     title: post.metaTitle || post.title,
     description: post.metaDesc || post.excerpt || undefined,
     keywords: post.keywords || undefined,
+    alternates: {
+      canonical,
+    },
   };
 }
 

@@ -1,6 +1,9 @@
 "use client";
+import type { CSSProperties } from "react";
+import RichTextEditor from "@/components/admin/RichTextEditor";
 import { useEffect, useState } from "react";
 import { signOut, useSession } from "next-auth/react";
+import ImageUploadModal from "@/components/admin/ImageUploadModal";
 
 type Lead = {
   id: number; createdAt: string; firstName: string; lastName: string;
@@ -17,6 +20,7 @@ type BlogPost = {
   id: number; title: string; slug: string; excerpt: string | null; content: string;
   coverImage: string | null; category: string; author: string;
   metaTitle: string | null; metaDesc: string | null; keywords: string | null;
+  canonicalUrl: string | null;
   published: boolean; publishedAt: string | null; createdAt: string; updatedAt: string;
 };
 
@@ -35,7 +39,8 @@ const statusLabels: Record<string, string> = { new: "New", contacted: "Contacted
 
 const emptyPost: Omit<BlogPost, "id" | "slug" | "createdAt" | "updatedAt" | "publishedAt"> = {
   title: "", excerpt: "", content: "", coverImage: "", category: "General",
-  author: "Media Linkers Team", metaTitle: "", metaDesc: "", keywords: "", published: false,
+  author: "Media Linkers Team", metaTitle: "", metaDesc: "", keywords: "",
+  canonicalUrl: "", published: false,
 };
 
 const emptySettings: Settings = {
@@ -90,6 +95,8 @@ export default function AdminDashboard() {
   const [creatingCmsPage, setCreatingCmsPage] = useState(false);
   const [newSection, setNewSection] = useState({ key: "", label: "", type: "text", value: "" });
   const [savingSection, setSavingSection] = useState(false);
+
+  const [pendingCoverFile, setPendingCoverFile] = useState<File | null>(null);
 
   useEffect(() => {
     fetch("/api/admin/leads")
@@ -184,6 +191,7 @@ export default function AdminDashboard() {
       metaTitle: p.metaTitle || "",
       metaDesc: p.metaDesc || "",
       keywords: p.keywords || "",
+      canonicalUrl: p.canonicalUrl || "",
       published: p.published,
     });
     setEditingPost(p);
@@ -252,9 +260,9 @@ export default function AdminDashboard() {
   const refreshPages = async () => {
     const res = await fetch("/api/admin/pages");
     const data = await res.json();
-    setCmsPages(data);
+    setCmsPages(Array.isArray(data) ? data : []);
     if (selectedCmsPage) {
-      const updated = data.find((p: CmsPage) => p.id === selectedCmsPage.id);
+      const updated = Array.isArray(data) ? data.find((p: CmsPage) => p.id === selectedCmsPage.id) : null;
       setSelectedCmsPage(updated || null);
     }
   };
@@ -308,7 +316,7 @@ export default function AdminDashboard() {
     refreshPages();
   };
 
-  const inputStyle: React.CSSProperties = {
+  const inputStyle: CSSProperties = {
     width: "100%",
     boxSizing: "border-box",
     padding: "11px 14px",
@@ -320,7 +328,7 @@ export default function AdminDashboard() {
     background: "#fafafa",
   };
 
-  const labelStyle: React.CSSProperties = {
+  const labelStyle: CSSProperties = {
     display: "block",
     fontSize: "0.78rem",
     fontWeight: 600,
@@ -330,7 +338,7 @@ export default function AdminDashboard() {
     letterSpacing: "0.04em",
   };
 
-  const btnPrimary: React.CSSProperties = {
+  const btnPrimary: CSSProperties = {
     background: "#16171b",
     color: "#fff",
     border: "none",
@@ -342,7 +350,7 @@ export default function AdminDashboard() {
     fontFamily: "Poppins, sans-serif",
   };
 
-  const btnSecondary: React.CSSProperties = {
+  const btnSecondary: CSSProperties = {
     background: "#f1f2f4",
     color: "#16171b",
     border: "none",
@@ -395,7 +403,7 @@ export default function AdminDashboard() {
           <p style={{ color: "#6c707a", fontSize: "0.75rem", marginBottom: 10, wordBreak: "break-all" }}>
             {session?.user?.email}
           </p>
-          
+          <a
             href="/"
             target="_blank"
             style={{ display: "block", textAlign: "center", color: "#9a9da6", fontSize: "0.78rem", marginBottom: 8, textDecoration: "none" }}
@@ -586,13 +594,8 @@ export default function AdminDashboard() {
                   </div>
 
                   <div>
-                    <label style={labelStyle}>Content * (Markdown supported: # Heading, **bold**, *italic*, - list)</label>
-                    <textarea
-                      style={{ ...inputStyle, minHeight: 340, fontFamily: "monospace", fontSize: "0.87rem", resize: "vertical" }}
-                      value={postForm.content}
-                      onChange={e => setPostForm({ ...postForm, content: e.target.value })}
-                      placeholder={`# Your Blog Title\n\nWrite your content here.\n\n## Section Heading\n\nParagraph text. **Bold text**, *italic text*.\n\n- Bullet point one\n- Bullet point two`}
-                    />
+                    <label style={labelStyle}>Content *</label>
+                    <RichTextEditor value={postForm.content} onChange={html => setPostForm({ ...postForm, content: html })} />
                   </div>
 
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
@@ -610,25 +613,16 @@ export default function AdminDashboard() {
                           type="file"
                           accept="image/*"
                           style={{ fontSize: "0.8rem" }}
-                          onChange={async e => {
+                          onChange={e => {
                             const file = e.target.files?.[0];
-                            if (!file) return;
-                            const fd = new FormData();
-                            fd.append("file", file);
-                            setUploadingCover(true);
-                            try {
-                              const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-                              const data = await res.json();
-                              if (data.url) setPostForm(prev => ({ ...prev, coverImage: data.url }));
-                            } finally {
-                              setUploadingCover(false);
-                            }
+                            if (file) setPendingCoverFile(file);
+                            e.target.value = "";
                           }}
                         />
                         {uploadingCover && <p style={{ fontSize: "0.75rem", color: "#6c707a", marginTop: 4 }}>Uploading...</p>}
                       </div>
                       {postForm.coverImage && (
-                        
+                        <a
                           href={postForm.coverImage}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -698,6 +692,23 @@ export default function AdminDashboard() {
                           value={postForm.keywords || ""}
                           onChange={e => setPostForm({ ...postForm, keywords: e.target.value })}
                           placeholder="seo pakistan, digital marketing, ..."
+                        />
+                      </div>
+                      <div>
+                        <label style={labelStyle}>Canonical URL</label>
+                        <p style={{ fontSize: "0.74rem", color: "#6c707a", marginBottom: 6 }}>
+                          Auto-generated from the post's URL. Only override this if this content is duplicated elsewhere.
+                        </p>
+                        <input
+                          style={{ ...inputStyle, fontFamily: "monospace", fontSize: "0.8rem", color: "#6c707a", background: "#f1f2f4" }}
+                          value={
+                            postForm.canonicalUrl ||
+                            `${process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"}/blog/${
+                              postForm.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "your-post-slug"
+                            }`
+                          }
+                          onChange={e => setPostForm({ ...postForm, canonicalUrl: e.target.value })}
+                          placeholder="Leave as-is for auto-generated canonical URL"
                         />
                       </div>
                     </div>
@@ -1091,6 +1102,31 @@ export default function AdminDashboard() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Cover image upload modal */}
+      {pendingCoverFile && (
+        <ImageUploadModal
+          file={pendingCoverFile}
+          uploading={uploadingCover}
+          onCancel={() => setPendingCoverFile(null)}
+          onConfirm={async ({ altText, caption, title }) => {
+            const fd = new FormData();
+            fd.append("file", pendingCoverFile);
+            fd.append("altText", altText);
+            fd.append("caption", caption);
+            fd.append("title", title);
+            setUploadingCover(true);
+            try {
+              const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+              const data = await res.json();
+              if (data.url) setPostForm(prev => ({ ...prev, coverImage: data.url }));
+            } finally {
+              setUploadingCover(false);
+              setPendingCoverFile(null);
+            }
+          }}
+        />
       )}
 
     </div>
